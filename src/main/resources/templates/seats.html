@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Classroom Seat Selection')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+    <div th:replace="~{fragments/layout :: mobileSidebar(${activePage})}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Interactive 40-Seat Classroom Layout')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Classroom Seat Selection</h1>
+                    <p class="text-muted mb-0">
+                        Click an available (<span class="text-success fw-semibold">Green</span>) seat to select it, then proceed to booking.
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="legend-pill"><span class="legend-dot available"></span>Available (<span th:text="${availableCount}">40</span>)</span>
+                    <span class="legend-pill"><span class="legend-dot booked"></span>Booked (<span th:text="${bookedCount}">0</span>)</span>
+                    <span class="legend-pill"><span class="legend-dot selected"></span>Currently Selected</span>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Interactive Seat Matrix -->
+                <div class="col-12 col-lg-8">
+                    <div class="saas-card">
+                        <div class="saas-card-header flex-wrap">
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-secondary active" data-seat-filter="ALL">
+                                    All (<span th:text="${totalCount}">40</span>)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-success" data-seat-filter="AVAILABLE">
+                                    Available (<span th:text="${availableCount}">40</span>)
+                                </button>
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-seat-filter="BOOKED">
+                                    Booked (<span th:text="${bookedCount}">0</span>)
+                                </button>
+                            </div>
+                            <div class="input-group input-group-sm" style="max-width: 210px;">
+                                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                                <input type="text" id="seatSearchInput" class="form-control uppercase-input"
+                                       placeholder="Find seat (e.g. S14)">
+                            </div>
+                        </div>
+
+                        <div class="saas-card-body">
+                            <div class="classroom-stage">
+                                <i class="bi bi-easel2 me-2"></i>Smart Board &amp; Faculty Podium &mdash; Front of Classroom
+                            </div>
+
+                            <div id="classroomSeatGrid" class="seat-grid"
+                                 th:attr="data-preselected-seat=${preselectedSeat}">
+                                <button type="button"
+                                        th:each="seat, iter : ${seats}"
+                                        class="seat-tile"
+                                        th:classappend="${seat.available} ? 'seat-available' : 'seat-booked'"
+                                        th:attr="data-seat-number=${seat.seatNumber},
+                                                 data-seat-status=${seat.status.name()},
+                                                 data-row-number=${(iter.index / classroomInfo.seatsPerRow) + 1},
+                                                 data-col-number=${(iter.index % classroomInfo.seatsPerRow) + 1},
+                                                 data-occupant-name=${seat.occupantName},
+                                                 data-occupant-usn=${seat.occupantUsn},
+                                                 data-booking-ref=${seat.bookingReference}">
+                                    <span class="seat-icon">
+                                        <i th:class="${seat.available} ? 'bi bi-person-plus' : 'bi bi-person-fill-lock'"></i>
+                                    </span>
+                                    <span class="seat-code" th:text="${seat.seatNumber}">S01</span>
+                                    <span class="seat-tag" th:text="${seat.available} ? 'Free' : 'Booked'">Free</span>
+                                </button>
+                            </div>
+
+                            <div class="text-center text-muted small mt-4 pt-2 border-top">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Room <strong th:text="${classroomInfo.roomCode}">ISE-204</strong> &bull;
+                                Seats S01&ndash;S40 arranged in <span th:text="${classroomInfo.totalRows}">5</span> rows of
+                                <span th:text="${classroomInfo.seatsPerRow}">8</span> seats.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Seat Selection / Inspector Panel -->
+                <div class="col-12 col-lg-4">
+                    <div class="saas-card position-sticky" style="top: 88px;">
+                        <div class="saas-card-header">
+                            <div class="fw-bold d-flex align-items-center gap-2">
+                                <i class="bi bi-cursor-fill text-primary"></i>
+                                <span>Seat Inspector</span>
+                            </div>
+                        </div>
+                        <div class="saas-card-body">
+                            <!-- Default Empty Hint -->
+                            <div id="seatInspectorEmpty" class="text-center py-4">
+                                <div class="mb-3 text-primary"><i class="bi bi-hand-index-thumb fs-1"></i></div>
+                                <h6 class="fw-bold">No Seat Selected</h6>
+                                <p class="text-muted small mb-0">
+                                    Select any <span class="text-success fw-semibold">green seat</span> on the classroom map
+                                    to highlight it in <span class="text-primary fw-semibold">blue</span> and start booking.
+                                </p>
+                            </div>
+
+                            <!-- Available Seat Selected Panel -->
+                            <div id="seatInspectorAvailable" class="d-none">
+                                <div class="text-center p-3 rounded-3 mb-3" style="background-color: #eff6ff; border: 1px solid #bfdbfe;">
+                                    <div class="small text-primary fw-semibold text-uppercase mb-1">Currently Selected Seat</div>
+                                    <div class="display-5 fw-bold text-primary" id="selectedSeatNumber">S01</div>
+                                    <div class="small text-muted" id="selectedSeatPosition">Row 1, Column 1</div>
+                                </div>
+                                <ul class="list-unstyled small text-muted mb-4">
+                                    <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Seat is currently available</li>
+                                    <li class="mb-2"><i class="bi bi-shield-lock-fill text-primary me-2"></i>Protected against double booking</li>
+                                    <li><i class="bi bi-receipt text-primary me-2"></i>Instant reference ID generated</li>
+                                </ul>
+                                <a id="proceedToBookBtn" href="/book" class="btn btn-primary-saas w-100">
+                                    <i class="bi bi-arrow-right-circle me-2"></i>Proceed to Booking Form
+                                </a>
+                            </div>
+
+                            <!-- Booked Seat Info Panel -->
+                            <div id="seatInspectorBooked" class="d-none">
+                                <div class="text-center p-3 rounded-3 mb-3" style="background-color: #fef2f2; border: 1px solid #fecaca;">
+                                    <div class="small text-danger fw-semibold text-uppercase mb-1">Occupied Seat</div>
+                                    <div class="display-5 fw-bold text-danger" id="bookedSeatNumber">S01</div>
+                                    <div class="small text-danger">Unavailable for new booking</div>
+                                </div>
+                                <div class="small mb-3">
+                                    <div class="d-flex justify-content-between py-2 border-bottom">
+                                        <span class="text-muted">Student</span>
+                                        <span class="fw-semibold" id="bookedOccupantName">-</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between py-2 border-bottom">
+                                        <span class="text-muted">USN</span>
+                                        <span class="fw-semibold font-monospace" id="bookedOccupantUsn">-</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between py-2">
+                                        <span class="text-muted">Booking Ref</span>
+                                        <span class="fw-semibold font-monospace text-primary" id="bookedReferenceCode">-</span>
+                                    </div>
+                                </div>
+                                <a id="cancelOccupiedBtn" href="/cancel" class="btn btn-outline-danger w-100">
+                                    <i class="bi bi-x-circle me-2"></i>Cancel This Booking
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

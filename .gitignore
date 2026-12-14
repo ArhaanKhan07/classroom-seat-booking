@@ -1,0 +1,28 @@
+# Maven & Build Artifacts
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.log
+
+# Local H2 Database Runtime Files (do not commit local runtime data)
+data/
+*.mv.db
+*.trace.db
+
+# Environment & Secrets
+.env
+.env.*
+
+# IDE & Editor Files
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.vscode/
+!.vscode/extensions.json
+
+# OS Files
+.DS_Store
+Thumbs.db

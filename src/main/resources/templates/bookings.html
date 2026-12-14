@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Booking Management')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+    <div th:replace="~{fragments/layout :: mobileSidebar(${activePage})}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Search, Filter & Manage All Classroom Bookings')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Booking Management</h1>
+                    <p class="text-muted mb-0">
+                        Search bookings by student name or USN, filter by status, inspect details, or cancel reservations.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/book}" class="btn btn-primary-saas">
+                        <i class="bi bi-plus-circle me-2"></i>New Booking
+                    </a>
+                </div>
+            </div>
+
+            <!-- Feedback Alerts -->
+            <div th:if="${successMessage}" class="alert alert-success d-flex align-items-center gap-2 rounded-3 shadow-sm mb-4">
+                <i class="bi bi-check-circle-fill fs-5"></i>
+                <div th:text="${successMessage}">Success</div>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 rounded-3 shadow-sm mb-4">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <div th:text="${errorMessage}">Error</div>
+            </div>
+
+            <!-- Summary Strip -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="saas-card p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted fw-semibold">Matching Records</div>
+                            <div class="h4 fw-bold mb-0" th:text="${#lists.size(bookings)}">0</div>
+                        </div>
+                        <i class="bi bi-collection fs-3 text-primary opacity-75"></i>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="saas-card p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted fw-semibold">Currently Booked Seats</div>
+                            <div class="h4 fw-bold text-success mb-0" th:text="${stats.bookedSeats}">0</div>
+                        </div>
+                        <i class="bi bi-check-circle fs-3 text-success opacity-75"></i>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="saas-card p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="small text-muted fw-semibold">Total Cancelled</div>
+                            <div class="h4 fw-bold text-danger mb-0" th:text="${stats.cancelledBookingsCount}">0</div>
+                        </div>
+                        <i class="bi bi-x-circle fs-3 text-danger opacity-75"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search & Filter Toolbar -->
+            <div class="saas-card mb-4">
+                <div class="saas-card-body">
+                    <form th:action="@{/bookings}" method="get" class="row g-3 align-items-end">
+                        <div class="col-12 col-md-4">
+                            <label for="searchName" class="form-label">Search by Student Name</label>
+                            <input type="text" id="searchName" name="name" th:value="${searchName}"
+                                   class="form-control" placeholder="e.g., Arhaan Khan">
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label for="searchUsn" class="form-label">Search by USN</label>
+                            <input type="text" id="searchUsn" name="usn" th:value="${searchUsn}"
+                                   class="form-control uppercase-input font-monospace" placeholder="e.g., 4JN25IS021">
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label for="filterStatus" class="form-label">Booking Status</label>
+                            <select id="filterStatus" name="status" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option th:each="st : ${statuses}"
+                                        th:value="${st.name()}"
+                                        th:text="${st.displayName}"
+                                        th:selected="${selectedStatus != null and selectedStatus == st}">
+                                    Confirmed
+                                </option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary-saas w-100">
+                                <i class="bi bi-funnel me-1"></i>Filter
+                            </button>
+                            <a th:href="@{/bookings}" class="btn btn-outline-secondary" title="Reset Filters">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Bookings Data Table -->
+            <div class="saas-card">
+                <div class="saas-card-body p-0">
+                    <div th:if="${#lists.isEmpty(bookings)}" class="text-center py-5 px-3">
+                        <i class="bi bi-journal-x fs-1 text-muted d-block mb-2"></i>
+                        <h6 class="fw-bold">No Bookings Found</h6>
+                        <p class="text-muted small mb-3">
+                            No booking records match your current search or filter criteria.
+                        </p>
+                        <a th:href="@{/bookings}" class="btn btn-sm btn-outline-primary me-2">Clear Filters</a>
+                        <a th:href="@{/seats}" class="btn btn-sm btn-primary-saas">Book a Seat</a>
+                    </div>
+
+                    <div th:unless="${#lists.isEmpty(bookings)}" class="table-responsive">
+                        <table class="table table-saas mb-0">
+                            <thead>
+                            <tr>
+                                <th>Booking Reference</th>
+                                <th>Student Name</th>
+                                <th>USN</th>
+                                <th>Department</th>
+                                <th>Sem</th>
+                                <th>Seat</th>
+                                <th>Booking Date</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="b : ${bookings}">
+                                <td>
+                                    <a th:href="@{/bookings/{ref}(ref=${b.bookingReference})}"
+                                       class="fw-bold font-monospace text-decoration-none text-primary"
+                                       th:text="${b.bookingReference}">CSB-20261215-1001</a>
+                                </td>
+                                <td class="fw-semibold" th:text="${b.studentName}">Arhaan Khan</td>
+                                <td class="font-monospace" th:text="${b.usn}">4JN25IS021</td>
+                                <td class="small" th:text="${b.department}">ISE</td>
+                                <td th:text="'Sem ' + ${b.semester}">Sem 3</td>
+                                <td><span class="seat-badge" th:text="${b.seatNumber}">S01</span></td>
+                                <td class="small text-muted"
+                                    th:text="${#temporals.format(b.bookingDate, 'dd MMM yyyy, HH:mm')}">
+                                    15 Dec 2026
+                                </td>
+                                <td>
+                                    <span th:if="${b.confirmed}" class="badge badge-confirmed">Confirmed</span>
+                                    <span th:unless="${b.confirmed}" class="badge badge-cancelled">Cancelled</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button"
+                                            class="btn btn-sm btn-light border me-1"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#bookingDetailsModal"
+                                            th:attr="data-ref=${b.bookingReference},
+                                                     data-student=${b.studentName},
+                                                     data-usn=${b.usn},
+                                                     data-dept=${b.department},
+                                                     data-sem=${b.semester},
+                                                     data-seat=${b.seatNumber},
+                                                     data-date=${#temporals.format(b.bookingDate, 'dd MMM yyyy, hh:mm a')},
+                                                     data-status=${b.bookingStatus.name()}">
+                                        <i class="bi bi-eye me-1"></i>View
+                                    </button>
+                                    <form th:if="${b.confirmed}"
+                                          th:action="@{/bookings/{ref}/cancel(ref=${b.bookingReference})}"
+                                          method="post" class="d-inline"
+                                          onsubmit="return confirm('Cancel this booking and release seat ' + this.dataset.seat + '?');"
+                                          th:attr="data-seat=${b.seatNumber}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-lg me-1"></i>Cancel
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Booking Details Modal -->
+<div class="modal fade" id="bookingDetailsModal" tabindex="-1" aria-labelledby="bookingDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold" id="bookingDetailsModalLabel">
+                    <i class="bi bi-receipt-cutoff text-primary me-2"></i>Booking Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3 bg-light mb-3">
+                    <div>
+                        <div class="small text-muted">Reference Number</div>
+                        <div id="modalRef" class="fw-bold font-monospace text-primary">-</div>
+                    </div>
+                    <span id="modalStatus" class="badge badge-confirmed">-</span>
+                </div>
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-4 text-muted mb-2">Student Name</dt>
+                    <dd class="col-sm-8 fw-semibold mb-2" id="modalStudent">-</dd>
+
+                    <dt class="col-sm-4 text-muted mb-2">USN</dt>
+                    <dd class="col-sm-8 font-monospace fw-semibold mb-2" id="modalUsn">-</dd>
+
+                    <dt class="col-sm-4 text-muted mb-2">Department</dt>
+                    <dd class="col-sm-8 mb-2" id="modalDept">-</dd>
+
+                    <dt class="col-sm-4 text-muted mb-2">Semester</dt>
+                    <dd class="col-sm-8 mb-2" id="modalSem">-</dd>
+
+                    <dt class="col-sm-4 text-muted mb-2">Seat Number</dt>
+                    <dd class="col-sm-8 mb-2"><span id="modalSeat" class="seat-badge">-</span></dd>
+
+                    <dt class="col-sm-4 text-muted">Booked On</dt>
+                    <dd class="col-sm-8" id="modalDate">-</dd>
+                </dl>
+            </div>
+            <div class="modal-footer border-top">
+                <a id="modalFullDetailsLink" href="#" class="btn btn-outline-primary btn-sm">Open Full Receipt Page</a>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

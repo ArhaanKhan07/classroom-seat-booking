@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('About Project')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+    <div th:replace="~{fragments/layout :: mobileSidebar(${activePage})}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Academic Project Profile, Team & Architecture')}"></header>
+
+        <main class="app-content">
+            <div class="saas-card mb-4 overflow-hidden">
+                <div class="p-4 p-md-5 text-white" style="background: linear-gradient(135deg, #0f172a 0%, #4f46e5 100%);">
+                    <span class="badge bg-white text-primary fw-bold px-3 py-2 rounded-pill mb-3">
+                        Java Micro Project &bull; Group 11
+                    </span>
+                    <h1 class="display-6 fw-bold mb-2">CLASSROOM SEAT BOOKING SYSTEM</h1>
+                    <p class="lead mb-0 opacity-90">
+                        Department of Information Science and Engineering (ISE) &bull;
+                        JNN College of Engineering, Shivamogga
+                    </p>
+                </div>
+                <div class="saas-card-body p-4">
+                    <div class="row g-4">
+                        <div class="col-md-8">
+                            <h5 class="fw-bold mb-2">Project Objective</h5>
+                            <p class="text-muted mb-0">
+                                The Classroom Seat Booking System is a full-stack web application built with Java, Spring Boot,
+                                Spring Data JPA, Hibernate, H2 Database, Thymeleaf, and Bootstrap 5. It enables students to
+                                inspect live classroom seat availability across 40 configurable seats (S01&ndash;S40), reserve
+                                an available seat with instant reference generation, search or manage bookings, and safely
+                                cancel active bookings while strictly preventing double booking and unbooked seat cancellations.
+                            </p>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-3 bg-light h-100">
+                                <div class="small text-muted fw-semibold text-uppercase mb-2">Configured Room</div>
+                                <div class="fw-bold" th:text="${classroomInfo.name}">ISE Smart Classroom</div>
+                                <div class="small text-muted" th:text="'Room ' + ${classroomInfo.roomCode}">Room ISE-204</div>
+                                <div class="small text-muted mt-2">
+                                    Capacity: <strong th:text="${classroomInfo.totalSeats}">40</strong> Seats
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Team Members -->
+            <h2 class="h5 fw-bold mb-3">Group 11 &mdash; Project Team Members</h2>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="saas-card saas-card-hover p-4 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div class="kpi-icon" style="background-color: #eef2ff; color: #4f46e5;">
+                                <i class="bi bi-person-badge-fill"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-6">Arhaan Khan</div>
+                                <div class="font-monospace small text-primary fw-semibold">USN: 4JN25IS021</div>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Department of Information Science and Engineering, JNNCE</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="saas-card saas-card-hover p-4 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div class="kpi-icon" style="background-color: #ecfdf5; color: #10b981;">
+                                <i class="bi bi-person-badge-fill"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-6">Aditi</div>
+                                <div class="font-monospace small text-success fw-semibold">USN: 4JN25IS006</div>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Department of Information Science and Engineering, JNNCE</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="saas-card saas-card-hover p-4 h-100">
+                        <div class="d-flex align-items-center gap-3 mb-2">
+                            <div class="kpi-icon" style="background-color: #eff6ff; color: #2563eb;">
+                                <i class="bi bi-person-badge-fill"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold fs-6">Ankitha</div>
+                                <div class="font-monospace small text-primary fw-semibold">USN: 4JN25IS019</div>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Department of Information Science and Engineering, JNNCE</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Architecture & Stack -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="saas-card h-100">
+                        <div class="saas-card-header">
+                            <div class="fw-bold"><i class="bi bi-layers text-primary me-2"></i>Layered Software Architecture</div>
+                        </div>
+                        <div class="saas-card-body small">
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><strong>Presentation Layer:</strong> Spring MVC Controllers, Thymeleaf HTML5 Templates, Bootstrap 5, JavaScript.</li>
+                                <li class="mb-2"><strong>Service &amp; Domain Layer:</strong> <code>BookingManager</code>, <code>BookingService</code>, <code>SeatService</code>, <code>BookingOperations</code> interface.</li>
+                                <li class="mb-2"><strong>Persistence Layer:</strong> Spring Data JPA Repositories &amp; Hibernate ORM with <code>PESSIMISTIC_WRITE</code> row locks.</li>
+                                <li><strong>Database Layer:</strong> H2 Embedded File Database (<code>./data/classroom_booking_db</code>) persisting seats, students, and bookings.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="saas-card h-100">
+                        <div class="saas-card-header">
+                            <div class="fw-bold"><i class="bi bi-shield-lock text-success me-2"></i>Key Engineering Highlights</div>
+                        </div>
+                        <div class="saas-card-body small">
+                            <ul class="list-unstyled mb-0">
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Atomic transactions preventing concurrent double booking.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Duplicate active booking prevention per student USN.</li>
+                                <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Server-side validation with meaningful user feedback.</li>
+                                <li><i class="bi bi-check-circle-fill text-success me-2"></i>Automated JUnit 5 &amp; Spring Boot integration tests.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

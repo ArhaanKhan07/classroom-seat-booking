@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Book a Seat')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+    <div th:replace="~{fragments/layout :: mobileSidebar(${activePage})}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Student Classroom Seat Reservation Form')}"></header>
+
+        <main class="app-content">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Student Seat Booking</h1>
+                    <p class="text-muted mb-0">Enter student details and select an available seat to confirm reservation.</p>
+                </div>
+                <a th:href="@{/seats}" class="btn btn-outline-secondary btn-soft">
+                    <i class="bi bi-grid-3x3-gap me-2"></i>Back to Seat Map
+                </a>
+            </div>
+
+            <!-- Error Alert -->
+            <div th:if="${errorMessage}" class="alert alert-danger d-flex align-items-center gap-2 rounded-3 shadow-sm mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                <div th:text="${errorMessage}">Booking error message</div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Booking Form -->
+                <div class="col-12 col-lg-7">
+                    <div class="saas-card">
+                        <div class="saas-card-header">
+                            <div class="fw-bold d-flex align-items-center gap-2">
+                                <i class="bi bi-person-vcard text-primary"></i>
+                                <span>Student &amp; Seat Details</span>
+                            </div>
+                            <span class="small text-muted">All fields mandatory</span>
+                        </div>
+
+                        <div class="saas-card-body">
+                            <form th:action="@{/book}" th:object="${bookingRequest}" method="post" novalidate>
+                                <div class="mb-3">
+                                    <label for="fullName" class="form-label">Student Full Name</label>
+                                    <input type="text" id="fullName" th:field="*{fullName}"
+                                           class="form-control"
+                                           th:classappend="${#fields.hasErrors('fullName')} ? ' is-invalid' : ''"
+                                           placeholder="e.g., Arhaan Khan" required>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                                </div>
+
+                                <div class="row g-3 mb-3">
+                                    <div class="col-md-6">
+                                        <label for="usn" class="form-label">USN / Student ID</label>
+                                        <input type="text" id="usn" th:field="*{usn}"
+                                               class="form-control uppercase-input font-monospace"
+                                               th:classappend="${#fields.hasErrors('usn')} ? ' is-invalid' : ''"
+                                               placeholder="e.g., 4JN25IS021" required>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('usn')}" th:errors="*{usn}"></div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="semester" class="form-label">Semester</label>
+                                        <select id="semester" th:field="*{semester}"
+                                                class="form-select"
+                                                th:classappend="${#fields.hasErrors('semester')} ? ' is-invalid' : ''" required>
+                                            <option value="">Select Semester</option>
+                                            <option th:each="sem : ${semesters}"
+                                                    th:value="${sem}"
+                                                    th:text="'Semester ' + ${sem}">Semester 1</option>
+                                        </select>
+                                        <div class="invalid-feedback" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="department" class="form-label">Department</label>
+                                    <select id="department" th:field="*{department}"
+                                            class="form-select"
+                                            th:classappend="${#fields.hasErrors('department')} ? ' is-invalid' : ''" required>
+                                        <option value="">Select Department</option>
+                                        <option th:each="dept : ${departments}"
+                                                th:value="${dept}"
+                                                th:text="${dept}">ISE</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="seatNumberSelect" class="form-label">Selected Seat Number</label>
+                                    <select id="seatNumberSelect" th:field="*{seatNumber}"
+                                            class="form-select fw-semibold"
+                                            th:classappend="${#fields.hasErrors('seatNumber')} ? ' is-invalid' : ''" required>
+                                        <option value="">-- Choose an Available Seat --</option>
+                                        <option th:each="seat : ${availableSeats}"
+                                                th:value="${seat.seatNumber}"
+                                                th:text="${seat.seatNumber} + ' (Available)'">S01 (Available)</option>
+                                    </select>
+                                    <div class="invalid-feedback" th:if="${#fields.hasErrors('seatNumber')}" th:errors="*{seatNumber}"></div>
+                                    <div class="form-text" th:if="${#lists.isEmpty(availableSeats)}">
+                                        All 40 classroom seats are currently booked. Cancel an existing booking to free a seat.
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <button type="submit" class="btn btn-primary-saas px-4"
+                                            th:disabled="${#lists.isEmpty(availableSeats)}">
+                                        <i class="bi bi-check2-circle me-2"></i>Confirm Seat Booking
+                                    </button>
+                                    <a th:href="@{/seats}" class="btn btn-outline-secondary btn-soft">Choose on Map</a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Quick Interactive Picker + Rules -->
+                <div class="col-12 col-lg-5">
+                    <div class="saas-card mb-4">
+                        <div class="saas-card-header">
+                            <div class="fw-bold d-flex align-items-center gap-2">
+                                <i class="bi bi-grid-3x3-gap-fill text-primary"></i>
+                                <span>Quick Seat Picker</span>
+                            </div>
+                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3">
+                                Selected: <strong id="bookingSeatPreviewCode">None</strong>
+                            </span>
+                        </div>
+                        <div class="saas-card-body">
+                            <div class="seat-mini-grid mb-3">
+                                <button type="button"
+                                        th:each="seat : ${allSeats}"
+                                        class="seat-mini-pill quick-seat-chip border-1"
+                                        th:classappend="${seat.available} ? 'available' : 'booked'"
+                                        th:disabled="${!seat.available}"
+                                        th:attr="data-seat=${seat.seatNumber}, data-available=${seat.available}"
+                                        th:title="${seat.available} ? 'Click to select ' + ${seat.seatNumber} : ${seat.seatNumber} + ' is already booked'"
+                                        th:text="${seat.seatNumber}">S01</button>
+                            </div>
+                            <div class="d-flex justify-content-center gap-3 small text-muted">
+                                <span><span class="legend-dot available me-1"></span>Available</span>
+                                <span><span class="legend-dot booked me-1"></span>Booked</span>
+                                <span><span class="legend-dot selected me-1"></span>Selected</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="saas-card">
+                        <div class="saas-card-header">
+                            <div class="fw-bold d-flex align-items-center gap-2">
+                                <i class="bi bi-shield-check text-success"></i>
+                                <span>Booking Validation Rules</span>
+                            </div>
+                        </div>
+                        <div class="saas-card-body">
+                            <ul class="list-unstyled small text-muted mb-0">
+                                <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>One active seat booking per student USN.</li>
+                                <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Double booking prevented via database row locking.</li>
+                                <li class="mb-2"><i class="bi bi-check2 text-success me-2"></i>Valid semester (1&ndash;8) and alphanumeric USN required.</li>
+                                <li><i class="bi bi-check2 text-success me-2"></i>Unique booking reference issued on confirmation.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

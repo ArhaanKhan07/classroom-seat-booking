@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+    <div th:replace="~{fragments/layout :: mobileSidebar(${activePage})}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Application Notice')}"></header>
+
+        <main class="app-content d-flex align-items-center justify-content-center">
+            <div class="saas-card text-center p-5" style="max-width: 560px;">
+                <div class="mb-3 text-danger">
+                    <i class="bi bi-exclamation-circle-fill" style="font-size: 3.2rem;"></i>
+                </div>
+                <div class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 mb-3">
+                    HTTP <span th:text="${statusCode != null ? statusCode : 400}">400</span>
+                </div>
+                <h1 class="h4 fw-bold mb-2" th:text="${errorTitle != null ? errorTitle : 'Request Could Not Be Completed'}">
+                    Request Error
+                </h1>
+                <p class="text-muted mb-4" th:text="${errorMessage != null ? errorMessage : 'An unexpected error occurred.'}">
+                    Error details
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <a th:href="@{/dashboard}" class="btn btn-primary-saas">Go to Dashboard</a>
+                    <a th:href="@{/seats}" class="btn btn-outline-secondary btn-soft">View Seats</a>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

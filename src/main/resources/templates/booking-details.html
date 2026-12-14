@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/layout :: head('Booking Details')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activePage})}"></aside>
+    <div th:replace="~{fragments/layout :: mobileSidebar(${activePage})}"></div>
+
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Reservation Audit & Record Details')}"></header>
+
+        <main class="app-content">
+            <div class="mb-4">
+                <a th:href="@{/bookings}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                    <i class="bi bi-arrow-left me-1"></i>Back to Booking Management
+                </a>
+            </div>
+
+            <div class="saas-card receipt-card">
+                <div class="saas-card-header">
+                    <div>
+                        <div class="small text-muted">Booking Reference</div>
+                        <h1 class="h4 fw-bold font-monospace text-primary mb-0" th:text="${booking.bookingReference}">
+                            CSB-20261215-1001
+                        </h1>
+                    </div>
+                    <div>
+                        <span th:if="${booking.confirmed}" class="badge badge-confirmed fs-6">Confirmed</span>
+                        <span th:unless="${booking.confirmed}" class="badge badge-cancelled fs-6">Cancelled</span>
+                    </div>
+                </div>
+                <div class="saas-card-body p-4">
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="small text-muted">Student Full Name</div>
+                                <div class="fw-bold" th:text="${booking.studentName}">Arhaan Khan</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="small text-muted">USN / Student ID</div>
+                                <div class="fw-bold font-monospace" th:text="${booking.usn}">4JN25IS021</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="small text-muted">Department</div>
+                                <div class="fw-semibold" th:text="${booking.department}">ISE</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="small text-muted">Semester</div>
+                                <div class="fw-semibold" th:text="'Semester ' + ${booking.semester}">Semester 3</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-primary-subtle">
+                                <div class="small text-primary">Seat Number</div>
+                                <div class="h4 fw-bold text-primary mb-0" th:text="${booking.seatNumber}">S14</div>
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <div class="p-3 rounded-3 bg-light">
+                                <div class="small text-muted">Booking Timestamp</div>
+                                <div class="fw-semibold"
+                                     th:text="${#temporals.format(booking.bookingDate, 'dd MMM yyyy, hh:mm a')}">
+                                    15 Dec 2026
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 no-print">
+                        <form th:if="${booking.confirmed}"
+                              th:action="@{/bookings/{ref}/cancel(ref=${booking.bookingReference})}"
+                              method="post"
+                              onsubmit="return confirm('Cancel this booking and make seat available again?');">
+                            <button type="submit" class="btn btn-danger btn-soft">
+                                <i class="bi bi-x-circle me-2"></i>Cancel This Booking
+                            </button>
+                        </form>
+                        <button type="button" onclick="window.print()" class="btn btn-outline-secondary btn-soft">
+                            <i class="bi bi-printer me-2"></i>Print Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer th:replace="~{fragments/layout :: footer}"></footer>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
