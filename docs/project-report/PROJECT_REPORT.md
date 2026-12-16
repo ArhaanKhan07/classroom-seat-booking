@@ -1,6 +1,6 @@
 # CLASSROOM SEAT BOOKING SYSTEM
 ## Java Micro Project Report
-
+## Group 11
 ---
 
 ## 1. Cover Page
@@ -50,7 +50,7 @@ This is to certify that the Java Micro Project entitled **"CLASSROOM SEAT BOOKIN
 
 | Signature of Faculty Guide | Signature of Head of Department |
 | :--- | :--- |
-| **Prof. [Guide Name]** | **Dr. [HOD Name]** |
+| **Prof and Guided by: Dr Chethan G S ** | HOD:**Dr. Raghavendra Jingade** |
 | Dept. of ISE, JNNCE, Shivamogga | Professor & Head, Dept. of ISE, JNNCE |
 
 <br>
