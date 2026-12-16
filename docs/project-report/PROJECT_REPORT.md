@@ -48,16 +48,12 @@ This is to certify that the Java Micro Project entitled **"CLASSROOM SEAT BOOKIN
 
 <br>
 
-| Signature of Faculty Guide | Signature of Head of Department |
-| :--- | :--- |
+
 | **Prof and Guided by: Dr Chethan G S ** | HOD:**Dr. Raghavendra Jingade** |
 | Dept. of ISE, JNNCE, Shivamogga | Professor & Head, Dept. of ISE, JNNCE |
 
 <br>
 
-**External Examiners:**  
-1. ___________________________  
-2. ___________________________  
 
 ---
 
